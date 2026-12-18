@@ -1,0 +1,124 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR-РєРѕРґ СЃР°Р№С‚Р° В«Р‘Р»РёР·РЅРµС†С‹В»</title>
+  <style>
+    :root { --black:#111; --gray:#666; --line:#ddd; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Arial, Helvetica, sans-serif; background:#f5f5f5; color:var(--black); }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; }
+    .card { background:#fff; border:1px solid var(--line); padding: 32px; }
+    h1 { margin:0 0 8px; font-family: Georgia, "Times New Roman", serif; font-size: 40px; font-weight: 400; }
+    p { color: var(--gray); line-height: 1.6; }
+    .row { display:flex; gap:12px; margin: 20px 0; flex-wrap: wrap; }
+    input { flex:1; min-width: 220px; min-height: 52px; padding: 0 16px; border:1px solid #bbb; font: inherit; font-size: 16px; }
+    button, .btn {
+      display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:0 24px;
+      border:1px solid var(--black); background:var(--black); color:#fff; font:inherit; font-size:14px;
+      font-weight:700; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; text-decoration:none;
+    }
+    button:hover, .btn:hover { background:#fff; color:var(--black); }
+    .btn--ghost { background:#fff; color:var(--black); }
+    .btn--ghost:hover { background:var(--black); color:#fff; }
+    .result { margin-top: 28px; display:flex; gap: 28px; align-items:flex-start; flex-wrap: wrap; }
+    .qr-box { width: 280px; min-width: 280px; padding: 20px; border:1px solid var(--line); background:#fff; text-align:center; }
+    #qrcode { width:240px; height:240px; margin:0 auto 14px; display:grid; place-items:center; }
+    #qrcode img, #qrcode canvas { width:240px !important; height:240px !important; display:block; }
+    .qr-label { font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .qr-sub { margin-top: 6px; font-size: 13px; color: var(--gray); word-break: break-word; }
+    .hint { flex:1; min-width: 240px; }
+    .hint ol { margin: 0; padding-left: 20px; color: var(--gray); line-height: 1.8; }
+    .note { margin-top: 18px; padding: 14px 16px; background:#f5f5f5; border-left: 3px solid #111; font-size: 14px; color:#444; }
+    .actions { display:flex; gap:12px; margin-top: 18px; flex-wrap: wrap; }
+    @media print {
+      body { background:#fff; }
+      .no-print { display:none !important; }
+      .card { border:0; padding:0; }
+      .wrap { padding:0; max-width:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <p class="no-print" style="margin:0 0 10px; font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:#777;">РЎС‚СѓРґРёСЏ РєСЂР°СЃРѕС‚С‹ В«Р‘Р»РёР·РЅРµС†С‹В»</p>
+      <h1>QR-РєРѕРґ РґР»СЏ СЃР°Р№С‚Р°</h1>
+      <p class="no-print">Р’СЃС‚Р°РІСЊС‚Рµ РїСѓР±Р»РёС‡РЅСѓСЋ СЃСЃС‹Р»РєСѓ РЅР° РІР°С€ СЃР°Р№С‚ (РїРѕСЃР»Рµ РїСѓР±Р»РёРєР°С†РёРё) вЂ” QR-РєРѕРґ СЃРѕР·РґР°СЃС‚СЃСЏ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё. Р•РіРѕ РјРѕР¶РЅРѕ СЂР°СЃРїРµС‡Р°С‚Р°С‚СЊ РёР»Рё СЃРѕС…СЂР°РЅРёС‚СЊ.</p>
+
+      <div class="row no-print">
+        <input id="urlInput" type="url" placeholder="https://РІР°С€-СЃР°Р№С‚.ru" aria-label="РЎСЃС‹Р»РєР° РЅР° СЃР°Р№С‚">
+        <button id="makeBtn" type="button">РЎРґРµР»Р°С‚СЊ QR</button>
+      </div>
+
+      <div class="result">
+        <div class="qr-box">
+          <div id="qrcode"></div>
+          <div class="qr-label">Р‘Р»РёР·РЅРµС†С‹</div>
+          <div class="qr-sub" id="qrSub">РЎС‚СѓРґРёСЏ РєСЂР°СЃРѕС‚С‹</div>
+        </div>
+
+        <div class="hint no-print">
+          <strong>РљР°Рє РїРѕР»СѓС‡РёС‚СЊ РїСЂР°РІРёР»СЊРЅСѓСЋ СЃСЃС‹Р»РєСѓ РЅР° СЃР°Р№С‚</strong>
+          <ol>
+            <li>РћРїСѓР±Р»РёРєСѓР№С‚Рµ РїР°РїРєСѓ <code>site-bliznetsy</code> РЅР° С…РѕСЃС‚РёРЅРіРµ (СЃР°РјС‹Р№ Р±С‹СЃС‚СЂС‹Р№ СЃРїРѕСЃРѕР± вЂ” <strong>Netlify Drop</strong>: РѕС‚РєСЂРѕР№С‚Рµ app.netlify.com/drop Рё РїРµСЂРµС‚Р°С‰РёС‚Рµ РїР°РїРєСѓ).</li>
+            <li>РЎРєРѕРїРёСЂСѓР№С‚Рµ РІС‹РґР°РЅРЅСѓСЋ СЃСЃС‹Р»РєСѓ, РЅР°РїСЂРёРјРµСЂ <code>https://bliznecy.netlify.app</code>.</li>
+            <li>Р’СЃС‚Р°РІСЊС‚Рµ СЃСЃС‹Р»РєСѓ СЃСЋРґР° вЂ” РїРѕР»СѓС‡РёС‚Рµ QR-РєРѕРґ РґР»СЏ С‚РµР»РµС„РѕРЅР°.</li>
+            <li>Р­С‚Сѓ Р¶Рµ СЃСЃС‹Р»РєСѓ РґРѕР±Р°РІСЊС‚Рµ РІ <strong>РЇРЅРґРµРєСЃ.Р’РµР±РјР°СЃС‚РµСЂ</strong> (РґРѕР±Р°РІРёС‚СЊ СЃР°Р№С‚ в†’ СѓРєР°Р·Р°С‚СЊ Р°РґСЂРµСЃ).</li>
+          </ol>
+          <div class="note"><strong>Р’Р°Р¶РЅРѕ:</strong> РЇРЅРґРµРєСЃ.Р’РµР±РјР°СЃС‚РµСЂ РЅРµ СЃРѕР·РґР°С‘С‚ СЃР°Р№С‚ Рё РЅРµ СЂР°Р·РјРµС‰Р°РµС‚ РµРіРѕ. РћРЅ РЅСѓР¶РµРЅ РґР»СЏ РїРѕРґС‚РІРµСЂР¶РґРµРЅРёСЏ РїСЂР°РІ, РїСЂРѕРІРµСЂРєРё РёРЅРґРµРєСЃР°С†РёРё Рё SEO. РЎР°Р№С‚ РґРѕР»Р¶РµРЅ Р±С‹С‚СЊ РѕРїСѓР±Р»РёРєРѕРІР°РЅ РѕС‚РґРµР»СЊРЅРѕ РЅР° С…РѕСЃС‚РёРЅРіРµ.</div>
+          <div class="actions">
+            <button id="printBtn" type="button" class="btn--ghost">Р Р°СЃРїРµС‡Р°С‚Р°С‚СЊ QR</button>
+            <a class="btn btn--ghost" href="index.html">РћС‚РєСЂС‹С‚СЊ СЃР°Р№С‚</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="qrcode.min.js"></script>
+  <script>
+    const input = document.getElementById('urlInput');
+    const sub = document.getElementById('qrSub');
+    const box = document.getElementById('qrcode');
+    let qr;
+
+    function getDefaultUrl() {
+      const href = window.location.href.split('#')[0];
+      if (window.location.protocol === 'file:') {
+        return 'https://wa.me/79969000298?text=' + encodeURIComponent('Р—РґСЂР°РІСЃС‚РІСѓР№С‚Рµ! РҐРѕС‡Сѓ Р·Р°РїРёСЃР°С‚СЊСЃСЏ РІ СЃС‚СѓРґРёСЋ "Р‘Р»РёР·РЅРµС†С‹".');
+      }
+      return href.replace(/qr\.html(\?.*)?$/, '');
+    }
+
+    function render(url) {
+      box.innerHTML = '';
+      sub.textContent = url;
+      qr = new QRCode(box, {
+        text: url,
+        width: 240,
+        height: 240,
+        colorDark: '#111111',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M,
+      });
+    }
+
+    const initial = getDefaultUrl();
+    input.value = initial.startsWith('https://wa.me/') ? '' : initial;
+    render(initial);
+
+    document.getElementById('makeBtn').addEventListener('click', () => {
+      const url = input.value.trim();
+      if (!url) return;
+      render(url);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); document.getElementById('makeBtn').click(); }
+    });
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+  </script>
+</body>
+</html>
+
